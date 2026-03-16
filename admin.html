@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración - Vectoris Global</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // Verificación simple de acceso
+    if (!window.location.search.includes('auth=1')) {
+      window.location.href = 'admin-login.html';
+    }
+  </script>
+  <style>
+    :root {
+      --azul-profundo: #0A2F44;
+      --azul-oscuro: #061F2E;
+      --acento-naranja: #F97316;
+      --acento-verde: #10B981;
+      --acento-rojo: #EF4444;
+      --acento-amarillo: #F59E0B;
+      --acento-azul: #3B82F6;
+      --acento-purpura: #8B5CF6;
+      --gris-profesional: #F5F5F4;
+      --gris-texto: #57534E;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #F3F4F6;
+      min-height: 100vh;
+    }
+    
+    .font-montserrat {
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    /* Layout */
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--azul-profundo);
+      color: white;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--azul-oscuro);
+    }
+    
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: white;
+    }
+    
+    .sidebar-logo svg {
+      width: 32px;
+      height: 32px;
+      color: var(--acento-naranja);
+    }
+    
+    .sidebar-logo span {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    
+    .admin-badge {
+      background: var(--acento-naranja);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+    
+    .nav-section {
+      padding: 16px 0;
+    }
+    
+    .nav-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #9CA3AF;
+      padding: 0 24px 8px;
+      letter-spacing: 0.5px;
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      color: #D1D5DB;
+      text-decoration: none;
+      transition: all 0.3s;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      font-size: 14px;
+    }
+    
+    .nav-item:hover,
+    .nav-item.active {
+      background: var(--azul-oscuro);
+      color: white;
+    }
+    
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    .nav-badge {
+      background: var(--acento-rojo);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-left: auto;
+    }
+    
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 260px;
+      padding: 24px;
+    }
+    
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 16px 24px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .page-title h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 24px;
+      color: var(--azul-profundo);
+    }
+    
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .notification-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      color: var(--gris-texto);
+    }
+    
+    .notification-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+    
+    .notification-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--acento-rojo);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--acento-naranja);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .stat-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+    
+    .stat-icon.blue { background: #DBEAFE; color: var(--acento-azul); }
+    .stat-icon.green { background: #D1FAE5; color: var(--acento-verde); }
+    .stat-icon.orange { background: #FFEDD5; color: var(--acento-naranja); }
+    .stat-icon.purple { background: #EDE9FE; color: var(--acento-purpura); }
+    
+    .stat-content h3 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--azul-profundo);
+    }
+    
+    .stat-content p {
+      color: var(--gris-texto);
+      font-size: 14px;
+    }
+    
+    .stat-change {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    
+    .stat-change.positive { color: var(--acento-verde); }
+    .stat-change.negative { color: var(--acento-rojo); }
+    
+    /* Content Cards */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    
+    @media (min-width: 1024px) {
+      .content-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    
+    .card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--azul-profundo);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+    
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    
+    .btn-primary {
+      background: var(--acento-naranja);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #EA580C;
+    }
+    
+    .btn-secondary {
+      background: #F3F4F6;
+      color: #374151;
+    }
+    
+    .btn-secondary:hover {
+      background: #E5E7EB;
+    }
+    
+    .btn-success {
+      background: var(--acento-verde);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+    }
+    
+    .btn-danger {
+      background: var(--acento-rojo);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: #DC2626;
+    }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    
+    .card-body {
+      padding: 20px 24px;
+    }
+    
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #6B7280;
+      background: #F9FAFB;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    
+    td {
+      padding: 16px;
+      border-bottom: 1px solid #E5E7EB;
+      font-size: 14px;
+    }
+    
+    tbody tr:hover {
+      background: #F9FAFB;
+    }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .status-pending {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    
+    .status-active {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+    
+    .status-inactive {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+    
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    
+    .status-dot.pending { background: #F59E0B; }
+    .status-dot.active { background: #10B981; }
+    .status-dot.inactive { background: #EF4444; }
+    
+    .actions-cell {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .action-btn {
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .action-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    
+    .action-btn.view { background: #DBEAFE; color: var(--acento-azul); }
+    .action-btn.edit { background: #FEF3C7; color: #92400E; }
+    .action-btn.delete { background: #FEE2E2; color: #991B1B; }
+    
+    /* Lists */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    
+    .list-item:last-child {
+      border-bottom: none;
+    }
+    
+    .list-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    
+    .list-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    .list-content {
+      flex: 1;
+    }
+    
+    .list-content h4 {
+      font-weight: 600;
+      color: var(--azul-profundo);
+      margin-bottom: 4px;
+    }
+    
+    .list-content p {
+      font-size: 13px;
+      color: var(--gris-texto);
+    }
+    
+    .list-meta {
+      text-align: right;
+    }
+    
+    .list-meta span {
+      display: block;
+      font-size: 12px;
+      color: #6B7280;
+    }
+    
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    
+    .quick-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 20px;
+      background: #F9FAFB;
+      border: 2px dashed #D1D5DB;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      color: inherit;
+    }
+    
+    .quick-action-btn:hover {
+      border-color: var(--acento-naranja);
+      background: #FFEDD5;
+    }
+    
+    .quick-action-btn svg {
+      width: 32px;
+      height: 32px;
+      color: var(--acento-naranja);
+    }
+    
+    .quick-action-btn span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--azul-profundo);
+    }
+    
+    /* Full Width Section */
+    .full-width-section {
+      margin-bottom: 24px;
+    }
+    
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #E5E7EB;
+      padding-bottom: 8px;
+    }
+    
+    .tab {
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #6B7280;
+      transition: all 0.3s;
+      border-radius: 6px;
+    }
+    
+    .tab:hover {
+      color: var(--azul-profundo);
+      background: #F3F4F6;
+    }
+    
+    .tab.active {
+      color: var(--acento-naranja);
+      background: #FFEDD5;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    /* Tarifas Editor */
+    .tarifas-editor {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 24px;
+    }
+    
+    @media (min-width: 768px) {
+      .tarifas-editor {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    .tarifa-group {
+      background: #F9FAFB;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    
+    .tarifa-group h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--azul-profundo);
+    }
+    
+    .tarifa-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    
+    .tarifa-row:last-child {
+      border-bottom: none;
+    }
+    
+    .tarifa-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .tarifa-input input {
+      width: 80px;
+      padding: 8px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 6px;
+      text-align: right;
+      font-size: 14px;
+    }
+    
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed #D1D5DB;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      background: #F9FAFB;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .upload-zone:hover {
+      border-color: var(--acento-naranja);
+      background: #FFEDD5;
+    }
+    
+    .upload-zone svg {
+      width: 48px;
+      height: 48px;
+      color: var(--acento-naranja);
+      margin-bottom: 16px;
+    }
+    
+    .upload-zone h3 {
+      font-weight: 600;
+      color: var(--azul-profundo);
+      margin-bottom: 8px;
+    }
+    
+    .upload-zone p {
+      color: var(--gris-texto);
+      font-size: 14px;
+    }
+    
+    /* Mobile Menu Toggle */
+    .mobile-toggle {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 200;
+      background: var(--azul-profundo);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    @media (max-width: 1024px) {
+      .mobile-toggle {
+        display: block;
+      }
+      
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s;
+      }
+      
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      
+      .main-content {
+        margin-left: 0;
+      }
+    }
+    
+    /* Overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+    }
+    
+    @media (max-width: 1024px) {
+      .sidebar-overlay.active {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="mobile-toggle" onclick="toggleSidebar()">
+    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+  
+  <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="sidebar-logo">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+          <span>VECTORIS<span style="color: var(--acento-naranja);">GLOBAL</span></span>
+          <span class="admin-badge">ADMIN</span>
+        </a>
+      </div>
+      
+      <nav class="nav-section">
+        <div class="nav-title">Principal</div>
+        <button class="nav-item active" onclick="showSection('dashboard')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+          Dashboard
+        </button>
+        <button class="nav-item" onclick="showSection('solicitudes')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Solicitudes
+          <span class="nav-badge">12</span>
+        </button>
+        <button class="nav-item" onclick="showSection('clientes')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm6-3a6 6 0 00-12 0v1h12v-1z"/>
+          </svg>
+          Clientes
+        </button>
+        <button class="nav-item" onclick="showSection('paquetes')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+          Paquetes
+        </button>
+        
+        <div class="nav-title">Gestión</div>
+        <button class="nav-item" onclick="showSection('tarifas')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Tarifas
+        </button>
+        <button class="nav-item" onclick="showSection('recursos-admin')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          Recursos
+        </button>
+        <button class="nav-item" onclick="showSection('reportes')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Reportes
+        </button>
+        
+        <div class="nav-title">Configuración</div>
+        <button class="nav-item" onclick="showSection('notificaciones')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          Notificaciones
+        </button>
+        <button class="nav-item" onclick="showSection('configuracion')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Configuración
+        </button>
+        <a href="index.html" class="nav-item">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          Cerrar Sesión
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="page-title">
+          <h1 id="page-title">Panel de Control</h1>
+        </div>
+        <div class="top-actions">
+          <button class="notification-btn">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span class="notification-badge">5</span>
+          </button>
+          <div class="user-menu">
+            <span>Admin</span>
+            <div class="user-avatar">A</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Section -->
+      <section id="dashboard-section" class="section-content">
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <h3>1,247</h3>
+              <p>Paquetes este mes</p>
+              <span class="stat-change positive">↑ 12% vs mes anterior</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <h3>$45,280</h3>
+              <p>Ingresos este mes</p>
+              <span class="stat-change positive">↑ 8% vs mes anterior</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm6-3a6 6 0 00-12 0v1h12v-1z"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <h3>892</h3>
+              <p>Clientes activos</p>
+              <span class="stat-change positive">↑ 24 nuevos</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <h3>156</h3>
+              <p>Envíos pendientes</p>
+              <span class="stat-change negative">↑ 12 urgentes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Actividad Reciente
+              </h3>
+              <div class="card-actions">
+                <button class="btn btn-secondary btn-sm">Ver Todo</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="list-item">
+                <div class="list-icon" style="background: #D1FAE5; color: var(--acento-verde);">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+                <div class="list-content">
+                  <h4>Nuevo cliente registrado</h4>
+                  <p>María González - Casillero #VE-2024-0891</p>
+                </div>
+                <div class="list-meta">
+                  <span>Hace 5 min</span>
+                </div>
+              </div>
+              <div class="list-item">
+                <div class="list-icon" style="background: #DBEAFE; color: var(--acento-azul);">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                  </svg>
+                </div>
+                <div class="list-content">
+                  <h4>Paquete recibido en Miami</h4>
+                  <p>Tracking: 1Z999AA1234567890 - Cliente: Juan Pérez</p>
+                </div>
+                <div class="list-meta">
+                  <span>Hace 15 min</span>
+                </div>
+              </div>
+              <div class="list-item">
+                <div class="list-icon" style="background: #FFEDD5; color: var(--acento-naranja);">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                  </svg>
+                </div>
+                <div class="list-content">
+                  <h4>Instrucción de envío pendiente</h4>
+                  <p>Cliente: Ana Rodríguez - Requiere aprobación</p>
+                </div>
+                <div class="list-meta">
+                  <span>Hace 1 hora</span>
+                </div>
+              </div>
+              <div class="list-item">
+                <div class="list-icon" style="background: #EDE9FE; color: var(--acento-purpura);">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                  </svg>
+                </div>
+                <div class="list-content">
+                  <h4>Pago confirmado</h4>
+                  <p>Factura #F-2024-0156 - $234.50 USD</p>
+                </div>
+                <div class="list-meta">
+                  <span>Hace 2 horas</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Acciones Rápidas
+              </h3>
+            </div>
+            <div class="card-body">
+              <div class="quick-actions">
+                <button class="quick-action-btn" onclick="showSection('solicitudes')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                  <span>Ver Solicitudes</span>
+                </button>
+                <button class="quick-action-btn" onclick="showSection('paquetes')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                  </svg>
+                  <span>Cargar Paquetes</span>
+                </button>
+                <button class="quick-action-btn" onclick="showSection('tarifas')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span>Editar Tarifas</span>
+                </button>
+                <button class="quick-action-btn" onclick="showSection('reportes')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                  <span>Generar Reporte</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Packages -->
+        <div class="card full-width-section">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+              Paquetes Recientes
+            </h3>
+            <div class="card-actions">
+              <button class="btn btn-secondary btn-sm">Exportar Excel</button>
+              <button class="btn btn-primary btn-sm">Ver Todos</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tracking</th>
+                    <th>Cliente</th>
+                    <th>Casillero</th>
+                    <th>Origen</th>
+                    <th>Peso</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1Z999AA1234567890</strong></td>
+                    <td>Juan Pérez</td>
+                    <td>VE-2024-0089</td>
+                    <td>Miami, USA</td>
+                    <td>12.5 lbs</td>
+                    <td><span class="status-badge status-pending"><span class="status-dot pending"></span>En Bodega</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>9400111899562912345678</strong></td>
+                    <td>María González</td>
+                    <td>VE-2024-0156</td>
+                    <td>Shanghai, China</td>
+                    <td>8.2 lbs</td>
+                    <td><span class="status-badge status-active"><span class="status-dot active"></span>En Tránsito</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>1Z888BB9876543210</strong></td>
+                    <td>Carlos Rodríguez</td>
+                    <td>VE-2024-0034</td>
+                    <td>Miami, USA</td>
+                    <td>25.0 lbs</td>
+                    <td><span class="status-badge status-active"><span class="status-dot active"></span>Enviado a VEN</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solicitudes Section -->
+      <section id="solicitudes-section" class="section-content" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Solicitudes de Casillero
+            </h3>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm">Asignar Casilleros</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tabs">
+              <button class="tab active" onclick="switchTab(this, 'pendientes')">Pendientes (12)</button>
+              <button class="tab" onclick="switchTab(this, 'aprobados')">Aprobados</button>
+              <button class="tab" onclick="switchTab(this, 'rechazados')">Rechazados</button>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Solicitud</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>#SOL-2024-0089</td>
+                    <td>María Elena González</td>
+                    <td>maria.gonzalez@email.com</td>
+                    <td>+58 414-1234567</td>
+                    <td>16/03/2024</td>
+                    <td><span class="status-badge status-pending"><span class="status-dot pending"></span>Pendiente</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view" title="Ver detalles"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit" title="Aprobar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></button>
+                      <button class="action-btn delete" title="Rechazar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>#SOL-2024-0090</td>
+                    <td>Pedro Antonio Martínez</td>
+                    <td>pedro.martinez@email.com</td>
+                    <td>+58 412-9876543</td>
+                    <td>16/03/2024</td>
+                    <td><span class="status-badge status-pending"><span class="status-dot pending"></span>Pendiente</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view" title="Ver detalles"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit" title="Aprobar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></button>
+                      <button class="action-btn delete" title="Rechazar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>#SOL-2024-0091</td>
+                    <td>Ana Carolina Rodríguez</td>
+                    <td>ana.rodriguez@email.com</td>
+                    <td>+58 424-4567890</td>
+                    <td>15/03/2024</td>
+                    <td><span class="status-badge status-pending"><span class="status-dot pending"></span>Pendiente</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view" title="Ver detalles"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit" title="Aprobar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></button>
+                      <button class="action-btn delete" title="Rechazar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Paquetes Section -->
+      <section id="paquetes-section" class="section-content" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+              Carga Masiva de Paquetes
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+              <h3>Arrastra archivos Excel aquí</h3>
+              <p>o haz clic para seleccionar archivos<br>Formato: .xlsx, .xls, .csv</p>
+              <input type="file" id="fileInput" style="display: none;" accept=".xlsx,.xls,.csv">
+            </div>
+            <div style="margin-top: 24px;">
+              <h4 style="font-family: 'Montserrat', sans-serif; font-weight: 700; margin-bottom: 16px; color: var(--azul-profundo);">Formato requerido:</h4>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Columna</th>
+                      <th>Descripción</th>
+                      <th>Ejemplo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>A</td>
+                      <td>Tracking Number</td>
+                      <td>1Z999AA1234567890</td>
+                    </tr>
+                    <tr>
+                      <td>B</td>
+                      <td>Casillero Cliente</td>
+                      <td>VE-2024-0089</td>
+                    </tr>
+                    <tr>
+                      <td>C</td>
+                      <td>Peso (lbs)</td>
+                      <td>12.5</td>
+                    </tr>
+                    <tr>
+                      <td>D</td>
+                      <td>Dimensiones (LxAxA)</td>
+                      <td>12x10x8</td>
+                    </tr>
+                    <tr>
+                      <td>E</td>
+                      <td>Descripción</td>
+                      <td>Ropa y accesorios</td>
+                    </tr>
+                    <tr>
+                      <td>F</td>
+                      <td>Origen</td>
+                      <td>Miami / Shanghai</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div style="margin-top: 24px; text-align: center;">
+              <button class="btn btn-secondary">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Descargar Plantilla
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarifas Section -->
+      <section id="tarifas-section" class="section-content" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Configuración de Tarifas
+            </h3>
+            <div class="card-actions">
+              <button class="btn btn-primary" onclick="guardarTarifas()">Guardar Cambios</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tarifas-editor">
+              <div class="tarifa-group">
+                <h4>✈️ Tarifas Aéreas (por libra)</h4>
+                <div class="tarifa-row">
+                  <span>1 - 10 lbs</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="5.50" step="0.01">
+                  </div>
+                </div>
+                <div class="tarifa-row">
+                  <span>11 - 20 lbs</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="5.25" step="0.01">
+                  </div>
+                </div>
+                <div class="tarifa-row">
+                  <span>21 - 50 lbs</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="5.00" step="0.01">
+                  </div>
+                </div>
+                <div class="tarifa-row">
+                  <span>51 - 100 lbs</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="4.75" step="0.01">
+                  </div>
+                </div>
+                <div class="tarifa-row">
+                  <span>100+ lbs</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="4.50" step="0.01">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="tarifa-group">
+                <h4>🚢 Tarifas Marítimas (por pie cúbico)</h4>
+                <div class="tarifa-row">
+                  <span>0 - 5 ft³</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="29.50" step="0.01">
+                  </div>
+                </div>
+                <div class="tarifa-row">
+                  <span>5 - 10 ft³</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="28.00" step="0.01">
+                  </div>
+                </div>
+                <div class="tarifa-row">
+                  <span>10 - 20 ft³</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="26.50" step="0.01">
+                  </div>
+                </div>
+                <div class="tarifa-row">
+                  <span>20+ ft³</span>
+                  <div class="tarifa-input">
+                    <span>$</span>
+                    <input type="number" value="25.00" step="0.01">
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div style="margin-top: 32px; padding: 20px; background: #FEF3C7; border-radius: 8px;">
+              <p style="font-weight: 600; color: #92400E; margin-bottom: 8px;">⚠️ Nota importante:</p>
+              <p style="color: #92400E; font-size: 14px;">Los cambios en las tarifas afectarán a todos los envíos futuros. Los envíos ya registrados mantendrán las tarifas vigentes al momento de su registro.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clientes Section -->
+      <section id="clientes-section" class="section-content" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm6-3a6 6 0 00-12 0v1h12v-1z"/>
+              </svg>
+              Gestión de Clientes
+            </h3>
+            <div class="card-actions">
+              <button class="btn btn-secondary btn-sm">Exportar Lista</button>
+              <button class="btn btn-primary btn-sm">Crear Lista</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Casillero</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Paquetes</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>VE-2024-0089</strong></td>
+                    <td>Juan Pérez</td>
+                    <td>juan.perez@email.com</td>
+                    <td>+58 414-1234567</td>
+                    <td>23</td>
+                    <td><span class="status-badge status-active"><span class="status-dot active"></span>Activo</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>VE-2024-0156</strong></td>
+                    <td>María González</td>
+                    <td>maria.gonzalez@email.com</td>
+                    <td>+58 412-9876543</td>
+                    <td>15</td>
+                    <td><span class="status-badge status-active"><span class="status-dot active"></span>Activo</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>VE-2024-0034</strong></td>
+                    <td>Carlos Rodríguez</td>
+                    <td>carlos.rodriguez@email.com</td>
+                    <td>+58 424-4567890</td>
+                    <td>8</td>
+                    <td><span class="status-badge status-inactive"><span class="status-dot inactive"></span>Inactivo</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reportes Section -->
+      <section id="reportes-section" class="section-content" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Reportes y Estadísticas
+            </h3>
+            <div class="card-actions">
+              <button class="btn btn-secondary btn-sm">Exportar PDF</button>
+              <button class="btn btn-secondary btn-sm">Exportar Excel</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="quick-actions" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 32px;">
+              <button class="quick-action-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                <span>Envíos por Mes</span>
+              </button>
+              <button class="quick-action-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Ingresos</span>
+              </button>
+              <button class="quick-action-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span>Clientes Activos</span>
+              </button>
+              <button class="quick-action-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <span>Historial</span>
+              </button>
+            </div>
+            
+            <div style="text-align: center; padding: 60px; color: var(--gris-texto);">
+              <svg width="64" height="64" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom: 16px; opacity: 0.5;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+              <p>Selecciona un tipo de reporte para visualizar los datos</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recursos Admin Section -->
+      <section id="recursos-admin-section" class="section-content" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+              </svg>
+              Gestión de Recursos Educativos
+            </h3>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm">+ Nuevo Recurso</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Título</th>
+                    <th>Tipo</th>
+                    <th>Acceso</th>
+                    <th>Vistas</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Cómo comprar en Amazon</td>
+                    <td>Video</td>
+                    <td>Público</td>
+                    <td>1,234</td>
+                    <td><span class="status-badge status-active"><span class="status-dot active"></span>Publicado</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                      <button class="action-btn delete"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Guía de primer envío</td>
+                    <td>PDF</td>
+                    <td>Público</td>
+                    <td>892</td>
+                    <td><span class="status-badge status-active"><span class="status-dot active"></span>Publicado</span></td>
+                    <td class="actions-cell">
+                      <button class="action-btn view"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+                      <button class="action-btn edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                      <button class="action-btn delete"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Mobile sidebar toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('active');
+    }
+
+    // Section navigation
+    function showSection(sectionName) {
+      // Hide all sections
+      document.querySelectorAll('.section-content').forEach(section => {
+        section.style.display = 'none';
+      });
+      
+      // Show selected section
+      const selectedSection = document.getElementById(sectionName + '-section');
+      if (selectedSection) {
+        selectedSection.style.display = 'block';
+      }
+      
+      // Update active nav item
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      event.target.closest('.nav-item').classList.add('active');
+      
+      // Update page title
+      const titles = {
+        'dashboard': 'Panel de Control',
+        'solicitudes': 'Solicitudes de Casillero',
+        'clientes': 'Gestión de Clientes',
+        'paquetes': 'Carga de Paquetes',
+        'tarifas': 'Configuración de Tarifas',
+        'recursos-admin': 'Gestión de Recursos',
+        'reportes': 'Reportes y Estadísticas',
+        'notificaciones': 'Notificaciones',
+        'configuracion': 'Configuración'
+      };
+      document.getElementById('page-title').textContent = titles[sectionName] || 'Panel de Control';
+      
+      // Close mobile sidebar
+      if (window.innerWidth <= 1024) {
+        toggleSidebar();
+      }
+    }
+
+    // Tab switching
+    function switchTab(tabElement, tabName) {
+      // Remove active from all tabs
+      tabElement.parentElement.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // Add active to clicked tab
+      tabElement.classList.add('active');
+    }
+
+    // Guardar tarifas
+    function guardarTarifas() {
+      alert('Tarifas guardadas exitosamente');
+    }
+
+    // File upload simulation
+    document.getElementById('fileInput')?.addEventListener('change', function(e) {
+      if (e.target.files.length > 0) {
+        alert('Archivo seleccionado: ' + e.target.files[0].name + '\nProcesando...');
+      }
+    });
+  </script>
+</body>
+</html>
